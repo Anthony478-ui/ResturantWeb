@@ -12,68 +12,85 @@ const Home = () => {
     {
       icon: "🚀",
       title: "Fast Service",
-      description: "Quick preparation for busy students and staff",
+      description: "Quick preparation for busy students and staff.",
     },
     {
       icon: "💰",
       title: "Student Discounts",
-      description: "Special prices for university students",
+      description: "Exclusive prices for campus students every day.",
     },
     {
       icon: "📱",
       title: "Easy Ordering",
-      description: "Order online and pick up when ready",
+      description: "Order online and pick up when ready — no waiting lines.",
     },
   ];
 
   return (
-    <div>
+    <div className="font-sans text-gray-800 bg-gradient-to-b from-amber-50 to-white">
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary-600 to-primary-700 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-4xl text-amber-400 md:text-6xl font-bold mb-6">
+      <section className="relative bg-gradient-to-r from-amber-400 to-amber-600 text-white py-24 text-center shadow-lg">
+        <div className="max-w-6xl mx-auto px-6">
+          <h1 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight drop-shadow-lg">
             Campus Bites
           </h1>
-          <p className="text-xl text-black md:text-2xl mb-8 opacity-90">
-            Delicious chips, sausages, and drinks right next to campus
+          <p className="text-lg md:text-2xl mb-10 text-white/90 max-w-2xl mx-auto leading-relaxed">
+            Hot chips, juicy sausages, and refreshing drinks — right next to
+            campus.
           </p>
-          <div className="space-x-4">
+          <div className="flex justify-center gap-6">
             <Link
               to="/menu"
-              className="btn-primary rounded-2xl bg-amber-400 text-primary-600 hover:bg-amber-500 text-lg text-black"
+              className="px-8 py-3 rounded-full text-lg font-semibold bg-white text-amber-700 hover:bg-amber-100 transition-all shadow-md"
             >
               Order Now
             </Link>
             <Link
               to="/menu"
-              className="btn-secondary border-2 border-white text-white hover:bg-white hover:text-primary-600 text-lg"
+              className="px-8 py-3 rounded-full text-lg font-semibold border-2 border-white hover:bg-white/10 transition-all"
             >
               View Menu
             </Link>
           </div>
         </div>
-      </section>
 
-      {/* Promo Banner */}
-      <section className="bg-yellow-500 text-yellow-900 py-4">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="font-semibold text-lg">
-            🎉 Today's Special: Large Chips + Sausage + Drink Combo - Only
-            $8.99! 🎉
-          </p>
+        {/* Decorative wave */}
+        <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] rotate-180">
+          <svg
+            className="relative block w-full h-16 text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 1200 120"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M321.39,56.44C216.05,77.52,108.81,95,0,95V0H1200V95c-116.05,0-232.11-18.24-347.89-38.56C701.22,35.38,561.39,27,421.57,37.81,388.07,40.43,354.63,46.67,321.39,56.44Z"
+              fill="currentColor"
+            />
+          </svg>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
-            Why Choose Campus Bites?
+      {/* Promo Banner */}
+      <section className="bg-amber-100 py-4 text-center shadow-sm border-t border-b border-amber-200">
+        <p className="text-lg font-semibold text-amber-800 animate-pulse">
+          🎉 Today's Special: Large Chips + Sausage + Drink Combo – Only $8.99!
+          🎉
+        </p>
+      </section>
+
+      {/* Features */}
+      <section className="py-20">
+        <div className="max-w-6xl mx-auto px-6 text-center">
+          <h2 className="text-3xl font-bold mb-12 text-gray-800">
+            Why Choose <span className="text-amber-600">Campus Bites?</span>
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
             {features.map((feature, index) => (
-              <div key={index} className="text-center p-6 card">
-                <div className="text-4xl mb-4">{feature.icon}</div>
+              <div
+                key={index}
+                className="bg-white rounded-2xl shadow-md hover:shadow-lg p-8 transition-all duration-300 hover:-translate-y-2"
+              >
+                <div className="text-5xl mb-4">{feature.icon}</div>
                 <h3 className="text-xl font-semibold mb-2 text-gray-800">
                   {feature.title}
                 </h3>
@@ -85,77 +102,42 @@ const Home = () => {
       </section>
 
       {/* Opening Hours & Location */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Opening Hours */}
-            <div>
-              <h2 className="text-3xl font-bold mb-8 text-gray-800">
-                Opening Hours
-              </h2>
-              <div className="space-y-4">
-                {openingHours.map((schedule, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between items-center p-4 bg-white rounded-lg shadow"
-                  >
-                    <span className="font-semibold text-gray-800">
-                      {schedule.day}
-                    </span>
-                    <span className="text-primary-600 font-medium">
-                      {schedule.hours}
-                    </span>
-                  </div>
-                ))}
-              </div>
+      <section className="py-20 bg-amber-50">
+        <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16">
+          {/* Opening Hours */}
+          <div>
+            <h2 className="text-3xl font-bold mb-8 text-gray-800">
+              Opening Hours
+            </h2>
+            <div className="space-y-4">
+              {openingHours.map((schedule, index) => (
+                <div
+                  key={index}
+                  className="flex justify-between items-center p-4 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-all"
+                >
+                  <span className="font-semibold">{schedule.day}</span>
+                  <span className="text-amber-700 font-medium">
+                    {schedule.hours}
+                  </span>
+                </div>
+              ))}
             </div>
+          </div>
 
-            {/* Location & Contact */}
-            <div>
-              <h2 className="text-3xl font-bold mb-8 text-gray-800">Find Us</h2>
-              <div className="bg-white p-6 rounded-lg shadow space-y-4">
-                <div className="flex items-center space-x-3">
-                  <svg
-                    className="w-5 h-5 text-primary-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                  <span>123 University Avenue, Campus Town</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <svg
-                    className="w-5 h-5 text-primary-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                    />
-                  </svg>
-                  <span>(555) 123-4567</span>
-                </div>
-                {/* Simple Map Placeholder */}
-                <div className="bg-gray-200 h-48 rounded-lg flex items-center justify-center text-gray-500">
-                  Google Maps Location
-                </div>
+          {/* Location */}
+          <div>
+            <h2 className="text-3xl font-bold mb-8 text-gray-800">Find Us</h2>
+            <div className="bg-white p-8 rounded-xl shadow-md space-y-5">
+              <div className="flex items-center gap-3 text-gray-700">
+                <span className="text-amber-600 text-xl">📍</span>
+                <span>123 University Avenue, Campus Town</span>
+              </div>
+              <div className="flex items-center gap-3 text-gray-700">
+                <span className="text-amber-600 text-xl">📞</span>
+                <span>(555) 123-4567</span>
+              </div>
+              <div className="bg-gray-100 h-48 rounded-lg flex items-center justify-center text-gray-500">
+                Google Maps Location
               </div>
             </div>
           </div>
