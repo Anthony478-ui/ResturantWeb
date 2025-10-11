@@ -87,7 +87,7 @@ const Cart = () => {
                     {item.name}
                   </h3>
                   <p className="text-primary-600 font-bold text-lg">
-                    ${item.price.toFixed(2)}
+                    Ksh {item.price.toFixed(2)}
                   </p>
                 </div>
 
@@ -117,7 +117,7 @@ const Cart = () => {
                 {/* Item Total */}
                 <div className="text-right">
                   <p className="text-lg font-bold text-gray-800">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    Ksh {(item.price * item.quantity).toFixed(2)}
                   </p>
                   <button
                     onClick={() => handleRemoveItem(item._id)}
@@ -137,17 +137,20 @@ const Cart = () => {
                 Total:
               </span>
               <span className="text-2xl font-bold text-primary-600">
-                ${getCartTotal().toFixed(2)}
+                ksh {getCartTotal().toFixed(2)}
               </span>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/menu" className="btn-secondary text-center flex-1">
+              <Link
+                to="/menu"
+                className="btn-secondary  bg-amber-400 text-center flex-1 px-5 py-2 rounded-full font-semibold text-sm shadow transition"
+              >
                 Continue Shopping
               </Link>
               <button
                 onClick={handleProceedToCheckout}
-                className="btn-primary flex-1"
+                className="btn-primary bg-green-500  flex-1 px-5 py-2 rounded-full font-semibold text-sm shadow transition"
               >
                 Proceed to Checkout
               </button>

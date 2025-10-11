@@ -147,7 +147,7 @@ const Checkout = () => {
                     {item.name} × {item.quantity}
                   </span>
                   <span className="font-semibold">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    Ksh {(item.price * item.quantity).toFixed(2)}
                   </span>
                 </div>
               ))}

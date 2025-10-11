@@ -17,7 +17,10 @@ const AdminDashboard = () => {
     category: "chips",
     isAvailable: true,
     isSpecial: false,
+    image: null,
   });
+
+  const [imagePreview, setImagePreview] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("adminToken");
@@ -83,24 +86,55 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setNewMenuItem({
+        ...newMenuItem,
+        image: file,
+      });
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAddMenuItem = async (e) => {
     e.preventDefault();
     try {
       const token = localStorage.getItem("adminToken");
+
+      const formData = new FormData();
+      formData.append("name", newMenuItem.name);
+      formData.append("description", newMenuItem.description);
+      formData.append("price", newMenuItem.price);
+      formData.append("category", newMenuItem.category);
+      formData.append("isAvailable", newMenuItem.isAvailable);
+      formData.append("isSpecial", newMenuItem.isSpecial);
+
+      if (newMenuItem.image) {
+        formData.append("image", newMenuItem.image);
+      }
+
       const response = await fetch("/api/menu", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
+          // Don't set Content-Type - let the browser set it with boundary
         },
-        body: JSON.stringify({
-          ...newMenuItem,
-          price: parseFloat(newMenuItem.price),
-        }),
+        body: formData,
       });
 
-      if (!response.ok) throw new Error("Failed to add menu item");
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to add menu item");
+      }
 
+      // Reset form
       setNewMenuItem({
         name: "",
         description: "",
@@ -108,12 +142,15 @@ const AdminDashboard = () => {
         category: "chips",
         isAvailable: true,
         isSpecial: false,
+        image: null,
       });
+      setImagePreview("");
 
       fetchData(); // Refresh menu items
       alert("Menu item added successfully!");
     } catch (err) {
-      alert("Failed to add menu item");
+      alert(`Failed to add menu item: ${err.message}`);
+      console.error("Error adding menu item:", err);
     }
   };
 
@@ -135,6 +172,14 @@ const AdminDashboard = () => {
     } catch (err) {
       alert("Failed to delete menu item");
     }
+  };
+
+  const clearImage = () => {
+    setNewMenuItem({
+      ...newMenuItem,
+      image: null,
+    });
+    setImagePreview("");
   };
 
   if (loading) {
@@ -238,7 +283,7 @@ const AdminDashboard = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            ${order.totalAmount.toFixed(2)}
+                            Ksh {order.totalAmount.toFixed(2)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span
@@ -290,57 +335,97 @@ const AdminDashboard = () => {
             {/* Add Menu Item Form */}
             <div className="bg-white shadow rounded-lg p-6 mb-6">
               <h3 className="text-lg font-semibold mb-4">Add New Menu Item</h3>
-              <form
-                onSubmit={handleAddMenuItem}
-                className="grid grid-cols-1 md:grid-cols-2 gap-4"
-              >
-                <input
-                  type="text"
-                  placeholder="Item Name"
-                  value={newMenuItem.name}
-                  onChange={(e) =>
-                    setNewMenuItem({ ...newMenuItem, name: e.target.value })
-                  }
-                  className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Description"
-                  value={newMenuItem.description}
-                  onChange={(e) =>
-                    setNewMenuItem({
-                      ...newMenuItem,
-                      description: e.target.value,
-                    })
-                  }
-                  className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  required
-                />
-                <input
-                  type="number"
-                  step="0.01"
-                  placeholder="Price"
-                  value={newMenuItem.price}
-                  onChange={(e) =>
-                    setNewMenuItem({ ...newMenuItem, price: e.target.value })
-                  }
-                  className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  required
-                />
-                <select
-                  value={newMenuItem.category}
-                  onChange={(e) =>
-                    setNewMenuItem({ ...newMenuItem, category: e.target.value })
-                  }
-                  className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
-                >
-                  <option value="chips">Chips</option>
-                  <option value="sausages">Sausages</option>
-                  <option value="drinks">Drinks</option>
-                  <option value="specials">Specials</option>
-                </select>
-                <div className="flex items-center space-x-4">
+              <form onSubmit={handleAddMenuItem} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    placeholder="Item Name"
+                    value={newMenuItem.name}
+                    onChange={(e) =>
+                      setNewMenuItem({ ...newMenuItem, name: e.target.value })
+                    }
+                    className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    required
+                  />
+                  <input
+                    type="text"
+                    placeholder="Description"
+                    value={newMenuItem.description}
+                    onChange={(e) =>
+                      setNewMenuItem({
+                        ...newMenuItem,
+                        description: e.target.value,
+                      })
+                    }
+                    className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    required
+                  />
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="Price"
+                    value={newMenuItem.price}
+                    onChange={(e) =>
+                      setNewMenuItem({ ...newMenuItem, price: e.target.value })
+                    }
+                    className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    required
+                  />
+                  <select
+                    value={newMenuItem.category}
+                    onChange={(e) =>
+                      setNewMenuItem({
+                        ...newMenuItem,
+                        category: e.target.value,
+                      })
+                    }
+                    className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  >
+                    <option value="chips">Chips</option>
+                    <option value="sausages">Sausages</option>
+                    <option value="drinks">Drinks</option>
+                    <option value="specials">Specials</option>
+                  </select>
+                </div>
+
+                {/* Image Upload Section */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Item Image
+                  </label>
+                  <div className="flex items-center space-x-4">
+                    <div className="flex-1">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        Supported formats: JPG, PNG, GIF. Max size: 5MB
+                      </p>
+                    </div>
+                    {imagePreview && (
+                      <div className="relative">
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
+                          className="w-16 h-16 object-cover rounded-lg"
+                        />
+                        <button
+                          type="button"
+                          onClick={clearImage}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Checkboxes */}
+                <div className="flex items-center space-x-6">
                   <label className="flex items-center">
                     <input
                       type="checkbox"
@@ -370,7 +455,8 @@ const AdminDashboard = () => {
                     Special
                   </label>
                 </div>
-                <button type="submit" className="btn-primary md:col-span-2">
+
+                <button type="submit" className="w-full btn-primary">
                   Add Menu Item
                 </button>
               </form>
@@ -382,6 +468,9 @@ const AdminDashboard = () => {
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Image
+                      </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Name
                       </th>
@@ -403,6 +492,19 @@ const AdminDashboard = () => {
                     {menuItems.map((item) => (
                       <tr key={item._id}>
                         <td className="px-6 py-4 whitespace-nowrap">
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-12 h-12 object-cover rounded-lg"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-xs">
+                              No Image
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-6 py-4">
                           <div>
                             <div className="text-sm font-medium text-gray-900">
                               {item.name}
@@ -416,7 +518,7 @@ const AdminDashboard = () => {
                           {item.category}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          ${item.price.toFixed(2)}
+                          Ksh {item.price.toFixed(2)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span

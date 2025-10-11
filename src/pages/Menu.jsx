@@ -1,5 +1,16 @@
+/* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from "react";
 import { useCart } from "../contexts/CartContext";
+import { motion } from "framer-motion";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (i = 1) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
+  }),
+};
 
 const Menu = () => {
   const [menuItems, setMenuItems] = useState([]);
@@ -48,7 +59,6 @@ const Menu = () => {
 
   const handleAddToCart = (item) => {
     addToCart(item);
-    // Show a quick confirmation (you could add a toast notification here)
     alert(`${item.name} added to cart!`);
   };
 
@@ -77,96 +87,126 @@ const Menu = () => {
   }
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4">
+    <div className="min-h-screen py-16 bg-gradient-to-br from-white to-gray-50">
+      <motion.div
+        className="max-w-7xl mx-auto px-4"
+        initial="hidden"
+        animate="visible"
+        variants={fadeUp}
+      >
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Our Menu</h1>
-          <p className="text-xl text-gray-600">
-            Delicious food made fresh daily
+        <motion.div
+          className="text-center mb-16"
+          variants={fadeUp}
+          custom={0.2}
+        >
+          <h1 className="text-5xl font-extrabold text-gray-800 mb-3">
+            Our Menu
+          </h1>
+          <p className="text-lg text-gray-600">
+            Fresh. Crispy. Made with Love.
           </p>
-        </div>
+        </motion.div>
 
         {/* Category Filter */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
+        <motion.div
+          className="flex flex-wrap justify-center gap-3 mb-12 relative"
+          variants={fadeUp}
+          custom={0.3}
+        >
           {categories.map((category) => (
-            <button
+            <motion.button
               key={category.id}
+              whileHover={{ scale: 1.05 }}
               onClick={() => setSelectedCategory(category.id)}
-              className={`px-4 py-2 rounded-full font-medium transition-colors duration-200 ${
+              className={`px-5 py-2.5 rounded-full font-medium transition-all duration-300 border ${
                 selectedCategory === category.id
-                  ? "bg-primary-600 text-white"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  ? "bg-primary-600 text-black border-primary-600 shadow-md"
+                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
               }`}
             >
               {category.name}
-            </button>
+            </motion.button>
           ))}
-        </div>
+        </motion.div>
 
         {/* Menu Items Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredItems.map((item) => (
-            <div key={item._id} className="card p-6">
-              {/* Item Image */}
-              <div className="bg-gray-200 h-48 rounded-lg mb-4 flex items-center justify-center text-gray-500">
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          initial="hidden"
+          animate="visible"
+          variants={{
+            visible: {
+              transition: { staggerChildren: 0.15 },
+            },
+          }}
+        >
+          {filteredItems.map((item, i) => (
+            <motion.div
+              key={item._id}
+              variants={fadeUp}
+              custom={i}
+              whileHover={{ scale: 1.03, rotate: 0.5 }}
+              className="backdrop-blur-md bg-white/70 rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 border border-gray-100"
+            >
+              {/* Image */}
+              <div className="h-52 bg-gray-200 relative">
                 {item.image ? (
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-full h-full object-cover rounded-lg"
+                    className="w-full h-full object-contain"
                   />
                 ) : (
-                  "Image Coming Soon"
+                  <div className="flex items-center justify-center h-full text-gray-500">
+                    Image Coming Soon
+                  </div>
+                )}
+                {item.isSpecial && (
+                  <span className="absolute top-3 left-3 bg-yellow-500 text-yellow-900 text-sm font-semibold px-3 py-1 rounded-full shadow">
+                    Today’s Special
+                  </span>
                 )}
               </div>
 
-              {/* Item Details */}
-              <div className="flex justify-between items-start mb-2">
-                <h3 className="text-xl font-semibold text-gray-800">
-                  {item.name}
-                </h3>
-                <span className="text-2xl font-bold text-primary-600">
-                  ${item.price.toFixed(2)}
-                </span>
+              {/* Content */}
+              <div className="p-6">
+                <div className="flex justify-between items-start mb-3">
+                  <h3 className="text-xl font-semibold text-gray-800">
+                    {item.name}
+                  </h3>
+                  <span className="text-2xl font-bold text-primary-600">
+                    Ksh {item.price.toFixed(2)}
+                  </span>
+                </div>
+                <p className="text-gray-600 mb-4">{item.description}</p>
+
+                <button
+                  onClick={() => handleAddToCart(item)}
+                  disabled={!item.isAvailable}
+                  className={`w-full py-3 rounded-xl font-semibold transition-all duration-200 ${
+                    item.isAvailable
+                      ? "bg-green-400 text-black hover:bg-primary-700 shadow-md"
+                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  }`}
+                >
+                  {item.isAvailable ? "Add to Cart" : "Out of Stock"}
+                </button>
               </div>
-
-              <p className="text-gray-600 mb-4 line-clamp-2">
-                {item.description}
-              </p>
-
-              {/* Special Badge */}
-              {item.isSpecial && (
-                <span className="inline-block bg-yellow-500 text-yellow-900 text-sm font-semibold px-3 py-1 rounded-full mb-4">
-                  Today's Special
-                </span>
-              )}
-
-              {/* Add to Cart Button */}
-              <button
-                onClick={() => handleAddToCart(item)}
-                disabled={!item.isAvailable}
-                className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors duration-200 ${
-                  item.isAvailable
-                    ? "btn-primary"
-                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
-              >
-                {item.isAvailable ? "Add to Cart" : "Out of Stock"}
-              </button>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Empty State */}
         {filteredItems.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">
-              No items found in this category.
-            </p>
-          </div>
+          <motion.div
+            className="text-center py-16 text-gray-500"
+            variants={fadeUp}
+          >
+            <p className="text-lg">No items found in this category.</p>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 };
