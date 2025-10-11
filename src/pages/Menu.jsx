@@ -12,6 +12,8 @@ const fadeUp = {
   }),
 };
 
+const API_BASE_URL = "https://resturantwebbackend-qtaq.onrender.com";
+
 const Menu = () => {
   const [menuItems, setMenuItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
@@ -45,7 +47,7 @@ const Menu = () => {
   const fetchMenuItems = async () => {
     try {
       setLoading(true);
-      const response = await fetch("/api/menu");
+      const response = await fetch(`${API_BASE_URL}/api/menu`);
       if (!response.ok) throw new Error("Failed to fetch menu");
       const data = await response.json();
       setMenuItems(data);
